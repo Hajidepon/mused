@@ -9,7 +9,7 @@ settings:
     SWIFT_VERSION: "5.0"
     DEVELOPMENT_TEAM: ""
 targets:
-  App:
+  Mused:
     type: application
     platform: iOS
     sources:
@@ -30,10 +30,10 @@ targets:
         TARGETED_DEVICE_FAMILY: "1"
         GENERATE_INFOPLIST_FILE: NO
 schemes:
-  App:
+  Mused:
     build:
       targets:
-        App: all
+        Mused: all
     run:
       config: Debug
     archive:

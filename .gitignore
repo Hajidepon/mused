@@ -26,7 +26,7 @@ DerivedData/
 *.xcarchive
 *.dSYM
 Payload/
-App.xcodeproj/
+Mused.xcodeproj/
 *.log
 build.log
 
