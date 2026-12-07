@@ -61,6 +61,15 @@ Aturan tambahan:
 - Bot yang menemukan temuan tidak boleh memvalidasi temuannya sendiri — pakai sub-agent terpisah untuk verifikasi.
 - Fokus mobile: `DESKTOP-MOBILE-AND-LOCAL-IPC.md` (deep link, webview, exported component), `DATA-ISOLATION-AND-LIFECYCLE.md`, `CLIENT-SIDE.md`, plus `owasp-security` untuk API/auth.
 
+## Alur git (wajib)
+
+- **Jangan pernah kerja langsung di `main`.** Buat branch: `feat/<hal>` atau `fix/<hal>`.
+- Push ke branch itu. CI jalan di **semua branch** + PR ke `main`; artifact `.ipa` bisa diunduh dari run branch.
+- Sebelum merge: minta `mobdev-audit` melakukan full audit pada diff `main..branch`. Temuan `confirmed` wajib diperbaiki atau dijelaskan.
+- Merge ke `main` hanya setelah CI hijau **dan** audit selesai. `main` = selalu bisa di-build dan sudah diaudit.
+- Jangan `git push --force` ke `main`. Jangan menulis riwayat ulang (rebase/squash) pada branch yang sudah di-push kalau ada orang lain memakainya.
+- Hasil audit **tidak di-commit** (`audit/` di-gitignore). Repo ini public — laporan temuan = peta jalan penyerang.
+
 ## Keamanan repo PUBLIC (wajib, bukan saran)
 
 - Repo ini **public**. Nol kredensial boleh masuk: `.env`, token, PAT, sertifikat (`.p12`/`.pem`/`.mobileprovision`), `auth.json`, `GoogleService-Info.plist`.
