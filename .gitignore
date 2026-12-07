@@ -1,0 +1,51 @@
+# ==== rahasia: JANGAN pernah masuk repo (repo ini PUBLIC) ====
+.env
+.env.*
+!.env.example
+*.pem
+*.p12
+*.pfx
+*.cer
+*.key
+*.mobileprovision
+*.provisionprofile
+*.keystore
+*.jks
+secrets/
+secret/
+credentials*
+auth.json
+*.p8
+AppStoreConnect*.json
+GoogleService-Info.plist
+
+# ==== artefak build ====
+build/
+DerivedData/
+*.ipa
+*.xcarchive
+*.dSYM
+Payload/
+App.xcodeproj/
+*.log
+build.log
+
+# ==== Xcode / macOS ====
+.DS_Store
+xcuserdata/
+*.xcuserstate
+*.xcscmblueprint
+
+# ==== tooling lokal ====
+.venv/
+node_modules/
+__pycache__/
+*.pyc
+.hermes/
+.qoder/
+.claude/
+.cursor/
+.idea/
+.vscode/
+tmp/
+*.tmp
