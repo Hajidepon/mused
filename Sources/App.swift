@@ -1,7 +1,7 @@
 import SwiftUI
 
 @main
-struct App: App {
+struct MusedApp: App {
     var body: some Scene {
         WindowGroup {
             ContentView()
