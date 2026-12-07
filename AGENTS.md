@@ -52,6 +52,15 @@ Aturan tambahan:
 - Setiap layar wajib punya state: loading, empty, error, success. State tidak boleh dibedakan hanya dari warna.
 - Jangan menambah dependency SPM tanpa menyebut alasannya di commit message.
 
+## Keamanan repo PUBLIC (wajib, bukan saran)
+
+- Repo ini **public**. Nol kredensial boleh masuk: `.env`, token, PAT, sertifikat (`.p12`/`.pem`/`.mobileprovision`), `auth.json`, `GoogleService-Info.plist`.
+- Sebelum stage: `sh scripts/scan-secrets.sh --staged`. Sekali setelah clone: `sh scripts/install-hooks.sh` (memasang pre-commit hook).
+- Hook memblokir pola rahasia (`ibk_`, `sk-`, `ghp_`/`github_pat_`, `AKIA`, `AIza`, token Telegram, blok PRIVATE KEY). **Jangan** `git commit --no-verify` untuk melewatinya.
+- CI punya job `secret-scan`; job `build` bergantung padanya, jadi build tidak jalan kalau scan gagal.
+- Rahasia hanya di dua tempat: `.env` lokal (gitignored) atau GitHub Actions secret. Sertifikat sideload ada di HP (SideStore), tidak pernah di repo.
+- Kalau rahasia terlanjur ter-push: **rotate dulu** di sumbernya, baru bersihkan history. Hapus file saja tidak cukup — repo public bisa sudah di-cache/difork.
+
 ## Batas yang tidak boleh dilanggar
 
 - **Jangan** mendaftarkan Apple Developer Program, membeli langganan, atau memasang kartu. Itu keputusan user.
