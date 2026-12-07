@@ -52,6 +52,15 @@ Aturan tambahan:
 - Setiap layar wajib punya state: loading, empty, error, success. State tidak boleh dibedakan hanya dari warna.
 - Jangan menambah dependency SPM tanpa menyebut alasannya di commit message.
 
+## Peran bot audit (`mobdev-audit`)
+
+- Bot ini **hanya mengaudit**. Read-only terhadap `Sources/`, `project.yml`, dan `.github/` — dilarang memperbaiki kode aplikasi sendiri.
+- Output audit ditulis ke `audit/<tanggal>/` (di luar folder yang dilacak git; `audit/` sudah masuk `.gitignore`): `findings.json`, `REPORT.md`, `FINDINGS-DETAIL.md`.
+- Pakai skill `security-audit`: mode **guidance** untuk pertanyaan biasa, mode **full audit** (6 fase) hanya kalau diminta eksplisit.
+- Setiap temuan wajib punya jejak sumber (file:baris) + dampak konkret. Tanpa itu statusnya `needs_validation`, bukan `confirmed`.
+- Bot yang menemukan temuan tidak boleh memvalidasi temuannya sendiri — pakai sub-agent terpisah untuk verifikasi.
+- Fokus mobile: `DESKTOP-MOBILE-AND-LOCAL-IPC.md` (deep link, webview, exported component), `DATA-ISOLATION-AND-LIFECYCLE.md`, `CLIENT-SIDE.md`, plus `owasp-security` untuk API/auth.
+
 ## Keamanan repo PUBLIC (wajib, bukan saran)
 
 - Repo ini **public**. Nol kredensial boleh masuk: `.env`, token, PAT, sertifikat (`.p12`/`.pem`/`.mobileprovision`), `auth.json`, `GoogleService-Info.plist`.
