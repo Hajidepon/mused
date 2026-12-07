@@ -88,5 +88,14 @@ Aturan tambahan:
 
 ## Status saat ini
 
-- Scaffold ada (project.yml, Sources/, .github/workflows/ios.yml, README).
-- **Belum** ada repo GitHub, belum ada PAT, belum ada nama app / bundle id final. Itu blocker pertama — tanyakan, jangan berasumsi.
+- App: **Mused** — satu app untuk mengelola **banyak akun Muse** tanpa login bergantian.
+- Bundle id: **id.mused.app**. Target iOS: **18.0**. Repo: `github.com/Hajidepon/mused` (public).
+- Scaffold: `project.yml` (XcodeGen), `Sources/`, `.github/workflows/ios.yml`, `scripts/scan-secrets.sh`.
+- `gh` sudah login (scope `repo`, `workflow`, `read:org`); git credential helper = `gh`.
+
+### Batasan arsitektur multi-akun (baca sebelum mendesain)
+
+- Sesi tiap akun disimpan di **Keychain** (satu item per akun, label = email/username), bukan `UserDefaults`.
+- Kalau Muse **tidak punya API/OAuth resmi**, satu-satunya jalan adalah WebView + penyimpanan cookie per akun. Itu rapuh: login bisa berubah, dan akun berisiko ditandai kalau pola aksesnya tidak wajar. Sebutkan batas ini ke user sebelum menulis kode, jangan diam-diam.
+- Jangan menyimpan password akun. Simpan hanya token/cookie sesi hasil login.
+- Aplikasi tidak boleh menampilkan isi akun satu ke akun lain (isolasi per akun di level model).
