@@ -63,7 +63,9 @@ jobs:
           path: App-unsigned.ipa
           if-no-files-found: error
 
-  # Bukti visual: boot Simulator iOS 26 headless, pasang app, screenshot.
+  # Bukti visual: build simulator, boot iPhone iOS 26 headless, screenshot.
+  # Binary device (iphoneos) tidak bisa jalan di Simulator, jadi job ini build
+  # ulang untuk sdk iphonesimulator. .ipa di job `build` tetap unsigned.
   screens:
     needs: build
     runs-on: macos-26
@@ -71,27 +73,15 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - uses: actions/download-artifact@v4
-        with:
-          name: App-unsigned-ipa
+      - name: Install XcodeGen
+        run: brew install xcodegen
 
-      - name: Unpack IPA
+      - name: Generate project
+        run: xcodegen generate
+
+      - name: Pick iPhone simulator on iOS 26
         run: |
           set -euo pipefail
-          unzip -q App-unsigned.ipa -d app
-          APP=$(find app/Payload -maxdepth 1 -name '*.app' | head -1)
-          test -n "$APP"
-          # Simulator menolak app tanpa tanda tangan (SBMainWorkspace denied),
-          # jadi tanda tangan ad-hoc khusus untuk Simulator. File .ipa tetap unsigned.
-          codesign --force --deep --sign - "$APP"
-          codesign -dv "$APP" 2>&1 | head -3
-          echo "APP=$APP" >> "$GITHUB_ENV"
-
-      - name: Boot Simulator, launch, screenshot
-        run: |
-          set -euo pipefail
-          mkdir -p screens
-          BID=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$APP/Info.plist")
           xcrun simctl list runtimes
           DEV=$(xcrun simctl list devices available --json | python3 -c '
           import json, sys
@@ -110,10 +100,32 @@ jobs:
           ')
           test -n "$DEV"
           echo "device=$DEV"
-          xcrun simctl boot "$DEV" || true
-          xcrun simctl bootstatus "$DEV" -b || true
+          echo "DEV=$DEV" >> "$GITHUB_ENV"
+          xcrun simctl boot "$DEV"
+          xcrun simctl bootstatus "$DEV" -b
+          sleep 5
+
+      - name: Build for Simulator
+        run: |
+          set -o pipefail
+          xcodebuild \
+            -project Mused.xcodeproj \
+            -scheme Mused \
+            -configuration Debug \
+            -sdk iphonesimulator \
+            -destination "id=$DEV" \
+            -derivedDataPath simbuild \
+            build | tail -25
+
+      - name: Install, launch, screenshot
+        run: |
+          set -euo pipefail
+          APP=$(find simbuild/Build/Products -maxdepth 3 -name 'Mused.app' | head -1)
+          test -n "$APP"
+          echo "app=$APP"
+          mkdir -p screens
           xcrun simctl install "$DEV" "$APP"
-          xcrun simctl launch "$DEV" "$BID"
+          xcrun simctl launch "$DEV" id.mused.app
           sleep 8
           xcrun simctl io "$DEV" screenshot screens/ios26.png
           ls -l screens
