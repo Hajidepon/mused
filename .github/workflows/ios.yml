@@ -81,6 +81,10 @@ jobs:
           unzip -q App-unsigned.ipa -d app
           APP=$(find app/Payload -maxdepth 1 -name '*.app' | head -1)
           test -n "$APP"
+          # Simulator menolak app tanpa tanda tangan (SBMainWorkspace denied),
+          # jadi tanda tangan ad-hoc khusus untuk Simulator. File .ipa tetap unsigned.
+          codesign --force --deep --sign - "$APP"
+          codesign -dv "$APP" 2>&1 | head -3
           echo "APP=$APP" >> "$GITHUB_ENV"
 
       - name: Boot Simulator, launch, screenshot
