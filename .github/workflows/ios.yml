@@ -62,3 +62,60 @@ jobs:
           name: App-unsigned-ipa
           path: App-unsigned.ipa
           if-no-files-found: error
+
+  # Bukti visual: boot Simulator iOS 26 headless, pasang app, screenshot.
+  screens:
+    needs: build
+    runs-on: macos-26
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: App-unsigned-ipa
+
+      - name: Unpack IPA
+        run: |
+          set -euo pipefail
+          unzip -q App-unsigned.ipa -d app
+          APP=$(find app/Payload -maxdepth 1 -name '*.app' | head -1)
+          test -n "$APP"
+          echo "APP=$APP" >> "$GITHUB_ENV"
+
+      - name: Boot Simulator, launch, screenshot
+        run: |
+          set -euo pipefail
+          mkdir -p screens
+          BID=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$APP/Info.plist")
+          xcrun simctl list runtimes
+          DEV=$(xcrun simctl list devices available --json | python3 -c '
+          import json, sys
+          devices = json.load(sys.stdin)["devices"]
+          pick = ""
+          for runtime, entries in devices.items():
+              if "iOS-26" not in runtime:
+                  continue
+              for entry in entries:
+                  if entry.get("isAvailable") and entry["name"].startswith("iPhone"):
+                      pick = entry["udid"]
+                      break
+              if pick:
+                  break
+          print(pick)
+          ')
+          test -n "$DEV"
+          echo "device=$DEV"
+          xcrun simctl boot "$DEV" || true
+          xcrun simctl bootstatus "$DEV" -b || true
+          xcrun simctl install "$DEV" "$APP"
+          xcrun simctl launch "$DEV" "$BID"
+          sleep 8
+          xcrun simctl io "$DEV" screenshot screens/ios26.png
+          ls -l screens
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ui-screens
+          path: screens
+          if-no-files-found: error
